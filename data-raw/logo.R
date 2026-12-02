@@ -7,7 +7,8 @@
 ## The map data are the Snow.streets, Snow.pumps, and Snow.deaths tables from the
 ## HistData package. The first run downloads them as CSV files into
 ## dev/logo/snow/ and later runs reuse those copies.
-## The wordmark needs the Open Sans font installed.
+## The wordmark uses the Open Sans font. If it is not installed, the script
+## downloads it from Google Fonts for the current R session.
 
 out_dir <- here::here("dev", "logo")
 snow_dir <- file.path(out_dir, "snow")
@@ -89,6 +90,7 @@ fade_df <- do.call(
 
 ring_df <- rbind(cbind(poly_df(1), part = 1), cbind(poly_df(inner_radius), part = 2))
 
+systemfonts::require_font("Open Sans", verbose = FALSE)
 systemfonts::register_variant("wordmark", "Open Sans", weight = "ultrabold")
 
 draw_logo <- function(pal, file) {
