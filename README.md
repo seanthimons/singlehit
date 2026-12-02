@@ -1,4 +1,4 @@
-# singlehit
+# singlehit <img src="man/figures/logo.png" alt="singlehit hex logo" align="right" height="139"/>
 
 `singlehit` converts the CAMRA dose-response modeling script into a reusable R
 package. It fits exponential and approximate beta-Poisson models to grouped

@@ -1,8 +1,12 @@
-## Draft hex logo: 1854 Soho streets and cholera deaths from John Snow's map
-## behind an exponential dose-response curve that passes through the Broad Street
-## pump. Renders one PNG per candidate palette; the palette is not chosen yet.
+## Hex logo: 1854 Soho streets and cholera deaths from John Snow's map behind an
+## exponential dose-response curve that passes through the Broad Street pump,
+## in the "night" palette.
 ##
-## Run with source("data-raw/logo.R"). The PNGs go to dev/logo/ (gitignored).
+## Run with source("data-raw/logo.R"). It writes:
+## - dev/logo/logo.png (gitignored): the full-size logo, 1039 x 1200 pixels;
+## - man/figures/logo.png: the package logo for the README and pkgdown site,
+##   scaled to 240 pixels high;
+## - app/inst/app/www/favicon.ico: the Shiny app favicon at 16, 32, and 48 pixels.
 ##
 ## The map data are the Snow.streets, Snow.pumps, and Snow.deaths tables from the
 ## HistData package. The first run downloads them as CSV files into
@@ -142,46 +146,27 @@ draw_logo <- function(pal, file) {
   invisible(grDevices::dev.off())
 }
 
-palettes <- list(
-  engraving = list(
-    bg = "#F3EADB",
-    border = "#1D3B45",
-    streets = "#D6C8B0",
-    cases = "#A8977C",
-    curve = "#1F6F7F",
-    accent = "#B13C2E",
-    text = "#1D3B45"
-  ),
-  night = list(
-    bg = "#102A33",
-    border = "#287D8E",
-    streets = "#24505C",
-    cases = "#3F8090",
-    curve = "#F4E1D2",
-    accent = "#F2A03D",
-    text = "#F4E1D2"
-  ),
-  thames = list(
-    bg = "#0B4F7A",
-    border = "#06324E",
-    streets = "#2B74A3",
-    cases = "#5C9CC4",
-    curve = "#FFFFFF",
-    accent = "#F28C28",
-    text = "#FFFFFF"
-  ),
-  viridis = list(
-    bg = "#2D1650",
-    border = "#1B0C33",
-    streets = "#4B2F78",
-    cases = "#7556A6",
-    curve = "#FDE725",
-    accent = "#35B779",
-    text = "#FDE725"
-  )
+night <- list(
+  bg = "#102A33",
+  border = "#287D8E",
+  streets = "#24505C",
+  cases = "#3F8090",
+  curve = "#F4E1D2",
+  accent = "#F2A03D",
+  text = "#F4E1D2"
 )
 
-for (name in names(palettes)) {
-  draw_logo(palettes[[name]], file.path(out_dir, paste0("logo-", name, ".png")))
-}
-cli::cli_alert_success("Wrote {length(palettes)} draft logos to {.path {out_dir}}.")
+logo_file <- file.path(out_dir, "logo.png")
+draw_logo(night, logo_file)
+logo <- magick::image_read(logo_file)
+
+magick::image_write(magick::image_scale(logo, "x240"), here::here("man", "figures", "logo.png"))
+
+## Pad the hexagon to a square before scaling it to each favicon size.
+square <- magick::image_extent(logo, "1200x1200", color = "none")
+favicon <- magick::image_join(lapply(c(16, 32, 48), function(size) {
+  magick::image_scale(square, paste0(size, "x", size))
+}))
+magick::image_write(favicon, here::here("app", "inst", "app", "www", "favicon.ico"), format = "ico")
+
+cli::cli_alert_success("Wrote the logo to {.path man/figures/logo.png} and the app favicon.")
