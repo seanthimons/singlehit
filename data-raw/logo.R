@@ -2,25 +2,41 @@
 ## behind an exponential dose-response curve that passes through the Broad Street
 ## pump. Renders one PNG per candidate palette; the palette is not chosen yet.
 ##
-## The map data are the Snow.streets, Snow.pumps, and Snow.deaths tables from the
-## HistData package, read here as CSV files, for example from
-## https://vincentarelbundock.github.io/Rdatasets/csv/HistData/Snow.streets.csv
-## The wordmark needs the Open Sans font installed.
+## Run with source("data-raw/logo.R"). The PNGs go to dev/logo/ (gitignored).
 ##
-## Run from the package root:
-## Rscript data-raw/logo.R <snow-csv-dir> <out-dir>
+## The map data are the Snow.streets, Snow.pumps, and Snow.deaths tables from the
+## HistData package. The first run downloads them as CSV files into
+## dev/logo/snow/ and later runs reuse those copies.
+## The wordmark needs the Open Sans font installed.
 
-args <- commandArgs(trailingOnly = TRUE)
-if (length(args) != 2L) {
-  stop("Usage: Rscript data-raw/logo.R <snow-csv-dir> <out-dir>")
+out_dir <- here::here("dev", "logo")
+snow_dir <- file.path(out_dir, "snow")
+dir.create(snow_dir, showWarnings = FALSE, recursive = TRUE)
+
+read_snow <- function(table) {
+  file <- file.path(snow_dir, paste0(table, ".csv"))
+  if (!file.exists(file)) {
+    url <- paste0("https://vincentarelbundock.github.io/Rdatasets/csv/HistData/", table, ".csv")
+    ## Download to a temporary file so a failed download leaves no partial copy.
+    download <- tempfile(fileext = ".csv")
+    on.exit(unlink(download), add = TRUE)
+    status <- tryCatch(
+      utils::download.file(url, download, quiet = TRUE),
+      error = function(e) cli::cli_abort("Could not download {.url {url}}.", parent = e)
+    )
+    if (status != 0L) {
+      cli::cli_abort("Could not download {.url {url}} (status {status}).")
+    }
+    if (!file.copy(download, file)) {
+      cli::cli_abort("Could not write {.path {file}}.")
+    }
+  }
+  utils::read.csv(file)
 }
-snow_dir <- args[[1]]
-out_dir <- args[[2]]
-dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
 
-streets <- utils::read.csv(file.path(snow_dir, "Snow.streets.csv"))
-pumps <- utils::read.csv(file.path(snow_dir, "Snow.pumps.csv"))
-deaths <- utils::read.csv(file.path(snow_dir, "Snow.deaths.csv"))
+streets <- read_snow("Snow.streets")
+pumps <- read_snow("Snow.pumps")
+deaths <- read_snow("Snow.deaths")
 
 hexagon <- function(radius) {
   angle <- (c(90, 150, 210, 270, 330, 30, 90)) * pi / 180
@@ -166,3 +182,4 @@ palettes <- list(
 for (name in names(palettes)) {
   draw_logo(palettes[[name]], file.path(out_dir, paste0("logo-", name, ".png")))
 }
+cli::cli_alert_success("Wrote {length(palettes)} draft logos to {.path {out_dir}}.")
