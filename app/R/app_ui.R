@@ -16,7 +16,13 @@ app_ui <- function(request) {
       title = "singlehit",
       bslib::nav_panel(
         "Data",
-        bslib::layout_sidebar(sidebar = bslib::sidebar(mod_upload_ui("upload")), mod_upload_table_ui("upload"))
+        bslib::layout_sidebar(
+          sidebar = bslib::sidebar(
+            tags$img(src = "www/logo.png", alt = "singlehit logo", class = "d-block mx-auto", width = 120),
+            mod_upload_ui("upload")
+          ),
+          mod_upload_table_ui("upload")
+        )
       ),
       bslib::nav_panel("Library", mod_library_ui("library")),
       bslib::nav_panel("Pooling", mod_pooling_ui("pooling")),

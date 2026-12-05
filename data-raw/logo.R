@@ -6,6 +6,7 @@
 ## - dev/logo/logo.png (gitignored): the full-size logo, 1039 x 1200 pixels;
 ## - man/figures/logo.png: the package logo for the README and pkgdown site,
 ##   scaled to 240 pixels high;
+## - app/inst/app/www/logo.png: the same 240-pixel logo for the Shiny app sidebar;
 ## - app/inst/app/www/favicon.ico: the Shiny app favicon at 16, 32, and 48 pixels.
 ##
 ## The map data are the Snow.streets, Snow.pumps, and Snow.deaths tables from the
@@ -160,7 +161,9 @@ logo_file <- file.path(out_dir, "logo.png")
 draw_logo(night, logo_file)
 logo <- magick::image_read(logo_file)
 
-magick::image_write(magick::image_scale(logo, "x240"), here::here("man", "figures", "logo.png"))
+small <- magick::image_scale(logo, "x240")
+magick::image_write(small, here::here("man", "figures", "logo.png"))
+magick::image_write(small, here::here("app", "inst", "app", "www", "logo.png"))
 
 ## Pad the hexagon to a square before scaling it to each favicon size.
 square <- magick::image_extent(logo, "1200x1200", color = "none")
@@ -169,4 +172,4 @@ favicon <- magick::image_join(lapply(c(16, 32, 48), function(size) {
 }))
 magick::image_write(favicon, here::here("app", "inst", "app", "www", "favicon.ico"), format = "ico")
 
-cli::cli_alert_success("Wrote the logo to {.path man/figures/logo.png} and the app favicon.")
+cli::cli_alert_success("Wrote the logo to {.path man/figures/logo.png} and the app logo and favicon.")
