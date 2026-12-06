@@ -1,6 +1,49 @@
 
 
 
+## singlehit v0.6.0 (2026-12-06)
+
+#### Breaking changes
+
+- ship the Shiny app in singlehit as run_app()
+  ([01059de](https://github.com/seanthimons/singlehit/tree/01059de7d6528dde3bf5e358a4fce30db6c36238))
+
+#### New features
+
+- add the night-palette hex logo to the README, pkgdown, and app favicon
+  ([7b1fbe9](https://github.com/seanthimons/singlehit/tree/7b1fbe90dd8337d5d4d92bd6d73df682f53ff26b))
+
+#### CI
+
+- release the app inside singlehit instead of syncing app/
+  ([9e11319](https://github.com/seanthimons/singlehit/tree/9e11319d26477773057ba5a943c9babfcde98c71))
+
+#### Docs
+
+- install the app packages with P3M on older R
+  ([eed3f7e](https://github.com/seanthimons/singlehit/tree/eed3f7e98d2e4431801bbb277577c139d9b72690))
+- install and launch the app from singlehit
+  ([0490a94](https://github.com/seanthimons/singlehit/tree/0490a946c41db475cc72255f90476945c8a03c27))
+
+#### Other changes
+
+- release v0.6.0
+  ([81aa2d2](https://github.com/seanthimons/singlehit/tree/81aa2d255b134f7fdfa054fba910637f80abefc7))
+- download the logo wordmark font when it is not installed
+  ([26831f7](https://github.com/seanthimons/singlehit/tree/26831f797d7165a0f71d4640a0586899940ff063))
+- run the draft logo script with source() and download its data
+  ([6992093](https://github.com/seanthimons/singlehit/tree/6992093263aa63cc43c74f369e72a9aaf1bb330b))
+- add draft hex logo build script
+  ([e4f79e1](https://github.com/seanthimons/singlehit/tree/e4f79e1f8e1b8cb2b74a05374f4841c388c4ad7a))
+
+#### Shiny app
+
+- show the hex logo above the file input in the Data sidebar
+  ([d057bf6](https://github.com/seanthimons/singlehit/tree/d057bf6c1d83b0a441eb0117f5af5f1e7b4cee45))
+
+Full set of changes:
+[`v0.5.0...v0.6.0`](https://github.com/seanthimons/singlehit/compare/v0.5.0...v0.6.0)
+
 ## singlehit v0.5.0 (2026-11-17)
 
 #### New features
@@ -26,7 +69,7 @@
 #### Other changes
 
 - release v0.5.0
-  ([5d6afa6](https://github.com/seanthimons/singlehit/tree/5d6afa6a3d30e6cec791ac501c36c7e5901dc955))
+  ([eeb4e35](https://github.com/seanthimons/singlehit/tree/eeb4e3500bd5b1c0228efbcff084138186bf8b5a))
 
 Full set of changes:
 [`v0.4.0...v0.5.0`](https://github.com/seanthimons/singlehit/compare/v0.4.0...v0.5.0)
