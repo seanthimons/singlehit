@@ -6,7 +6,9 @@
 \alias{singlehit-package}
 \title{singlehit: microbial dose-response model fitting}
 \description{
-Fits exponential and approximate beta-Poisson dose-response models to grouped binomial microbial response data. Provides trend tests, model diagnostics, bootstrap uncertainty estimates, effective doses, and publication-ready dose-response plots.
+\if{html}{\figure{logo.png}{options: style='float: right' alt='logo' width='120'}}
+
+Fits exponential and approximate beta-Poisson dose-response models to grouped binomial microbial response data. Provides trend tests, model diagnostics, bootstrap uncertainty estimates, effective doses, and publication-ready dose-response plots. A Shiny app runs the same analysis in a web browser.
 }
 \seealso{
 Useful links:

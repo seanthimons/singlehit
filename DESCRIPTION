@@ -9,35 +9,46 @@ Authors@R: c(
 Description: Fits exponential and approximate beta-Poisson dose-response
     models to grouped binomial microbial response data. Provides trend tests,
     model diagnostics, bootstrap uncertainty estimates, effective doses, and
-    publication-ready dose-response plots.
+    publication-ready dose-response plots. A Shiny app runs the same analysis
+    in a web browser.
 License: MIT + file LICENSE
 URL: https://seanthimons.github.io/singlehit/, https://github.com/seanthimons/singlehit
 BugReports: https://github.com/seanthimons/singlehit/issues
 Encoding: UTF-8
 LazyData: true
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 8.0.0
 Depends:
     R (>= 4.1.0)
 Imports:
     dplyr,
     generics,
     ggplot2,
+    grDevices,
     parallel,
     partitions,
     purrr,
     readr,
     rlang,
+    scales,
     stats,
     tibble,
     tidyr,
+    tools,
+    utils,
     withr
 Suggests:
+    bslib,
+    esquisse (>= 2.1.0),
     knitr,
     mirai (>= 2.5.0),
     pkgload,
+    plotly,
+    readxl,
     rmarkdown,
     Rmpfr,
-    testthat (>= 3.1.7)
+    shiny,
+    testthat (>= 3.1.7),
+    writexl
 VignetteBuilder: knitr
 Config/testthat/edition: 3
+Config/roxygen2/version: 8.1.0

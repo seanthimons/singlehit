@@ -21,6 +21,9 @@ reference:
   - title: End-to-end workflow
     contents:
       - analyze_dose_response
+  - title: Shiny app
+    contents:
+      - run_app
   - title: Data import
     contents:
       - as_dose_response
