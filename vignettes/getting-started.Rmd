@@ -22,6 +22,10 @@ This vignette walks the Ward rotavirus human-challenge data from raw counts to a
 library(singlehit)
 ```
 
+If you would rather click than type, `run_app()` opens a Shiny app that runs the
+same analysis in your web browser; see the
+[app guide](https://seanthimons.github.io/singlehit/articles/shiny-app.html).
+
 ## Prerequisites
 
 Check that your data can be fitted before you start. `singlehit` needs:

@@ -44,8 +44,8 @@ confidence intervals, and plot the curves.
 }
 \details{
 The app needs a few packages that a console-only analysis does not (shiny,
-bslib, plotly, esquisse, readxl, and mirai). If any are missing, \code{run_app()}
-offers to install them.
+bslib, plotly, esquisse, readxl, and mirai). If any are missing or outdated,
+\code{run_app()} offers to install them.
 
 Bootstraps run on a shared pool of background workers, by default 75\% of the
 physical cores and at most 8. Set \code{options(singlehit.app_workers = n)} before

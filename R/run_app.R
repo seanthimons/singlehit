@@ -5,8 +5,8 @@
 #' confidence intervals, and plot the curves.
 #'
 #' The app needs a few packages that a console-only analysis does not (shiny,
-#' bslib, plotly, esquisse, readxl, and mirai). If any are missing, `run_app()`
-#' offers to install them.
+#' bslib, plotly, esquisse, readxl, and mirai). If any are missing or outdated,
+#' `run_app()` offers to install them.
 #'
 #' Bootstraps run on a shared pool of background workers, by default 75% of the
 #' physical cores and at most 8. Set `options(singlehit.app_workers = n)` before

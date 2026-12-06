@@ -24,22 +24,25 @@ The package provides:
 
 ## Shiny app
 
-If you would rather not write R code, the `singlehitapp` Shiny app runs the same
-analysis in your web browser. It is a separate package stored in the
-[`app/`](https://github.com/seanthimons/singlehit/tree/main/app) directory of
-this repository, and each singlehit release includes the app at the same
-version. Installing `singlehit` does not install the app, but installing the
-app also installs the singlehit release it was built with:
+If you would rather not write R code, singlehit includes a Shiny app that runs
+the same analysis in your web browser. Install singlehit (see
+[Installation](#installation)), then start the app:
 
 ```r
-install.packages("pak")                         # only needed once
-pak::pak("seanthimons/singlehit/app@*release")  # the latest app and its singlehit
-singlehitapp::run_app()                         # opens the app in your browser
+singlehit::run_app()  # opens the app in your browser
 ```
 
-To install a specific release, replace `*release` with its tag, for example
-`app@v0.4.0`. On an older version of R, see
-[Older versions of R](#older-versions-of-r) first.
+The app needs a few packages that the R functions do not (shiny, bslib, plotly,
+esquisse, readxl, and mirai). The first time you run it, `run_app()` offers to
+install any that are missing or outdated; answer yes. To install them up front
+instead:
+
+```r
+pak::pak(c("seanthimons/singlehit", "shiny", "bslib", "plotly", "esquisse", "readxl", "mirai"))
+```
+
+Up to v0.5.0 the app was a separate `singlehitapp` package. If you have it
+installed, you can remove it with `remove.packages("singlehitapp")`.
 
 The tabs, from left to right:
 
@@ -56,8 +59,7 @@ The tabs, from left to right:
 - **Explore:** build your own plots by dragging variables.
 
 The [app guide](https://seanthimons.github.io/singlehit/articles/shiny-app.html)
-walks through each tab. The app is licensed under GPL-3, while `singlehit`
-remains MIT.
+walks through each tab.
 
 ## Prerequisites
 
@@ -113,8 +115,8 @@ library(singlehit)
 
 ### Older versions of R
 
-singlehit and the app contain no compiled code, but some of their dependencies
-do. CRAN provides ready-to-install (binary) versions of packages only for the
+singlehit (including the app) contains no compiled code, but some of its
+dependencies do. CRAN provides ready-to-install (binary) versions of packages only for the
 current R release and the one before it. With an older R, packages may be
 installed from source, which can be slow and may fail without compilers
 (Rtools on Windows, Xcode on macOS).
@@ -127,7 +129,7 @@ at it before installing anything, including pak:
 options(repos = c(CRAN = "https://packagemanager.posit.co/cran/latest"))
 install.packages("pak")             # if you don't have it yet
 pak::repo_add(CRAN = "PPM@latest") # adds your Linux distribution's binaries
-pak::pak("seanthimons/singlehit")   # or the app, as shown in "Shiny app"
+pak::pak("seanthimons/singlehit")
 ```
 
 These settings last only for the current R session. The first line also
