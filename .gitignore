@@ -12,6 +12,7 @@
 !/.gitattributes
 !/.gitleaks.toml
 !/.Rbuildignore
+!/.rscignore
 
 # Output files from R CMD build
 /*.tar.gz

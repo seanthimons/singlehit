@@ -11,6 +11,8 @@
 ^TODO\.md$
 ^singlehit\.Rcheck$
 ^app\.R$
+^manifest\.json$
+^R/_disable_autoload\.R$
 ^AGENTS\.md$
 ^CLAUDE\.md$
 ^vignettes/articles$
