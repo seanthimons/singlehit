@@ -1,13 +1,14 @@
 # Move entries for app-only commits in NEWS.md into a "Shiny app" section.
 #
 # The release workflow runs this after autonewsmd writes NEWS.md. autonewsmd
-# lists every conventional commit, but the Shiny app in app/ is a separate
-# package released in step with singlehit (see sync-app-release.R), so its
-# changes would otherwise read as singlehit features. Each version's app
+# lists every conventional commit, so changes to the Shiny app (run_app())
+# would otherwise read as changes to the analysis functions. Each version's app
 # entries are gathered under "#### Shiny app" at the end of that version. An
 # entry counts as the app's when its commit has the conventional scope `app`
-# (for example `feat(app): ...`) or changed only files under app/. Entries whose
-# commit cannot be inspected stay where they are.
+# (for example `feat(app): ...`), or changed only files under app/, where the
+# app lived as a separate package before it moved into singlehit. NEWS.md is
+# rebuilt from the whole history each release, so that rule still sorts older
+# entries. Entries whose commit cannot be inspected stay where they are.
 
 news_entry_sha <- function(entry) {
   match <- regmatches(entry, regexpr("/tree/[0-9a-f]{40}", entry))

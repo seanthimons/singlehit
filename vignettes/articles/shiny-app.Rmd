@@ -2,7 +2,7 @@
 title: "Using the Shiny app"
 ---
 
-The `singlehitapp` package lets you run a singlehit analysis in your web
+The singlehit Shiny app lets you run a singlehit analysis in your web
 browser without writing R code. You load data, fit the models, compare them,
 add bootstrap confidence intervals, and download plots. You can also browse
 the QMRA wiki experiment library and test whether experiments can be pooled.
@@ -11,40 +11,45 @@ match the package's results.
 
 ## Install and launch
 
-The app is a separate package stored in the `app/` directory of the singlehit
-repository. Each singlehit release includes the app at the same version, and
-installing the app also installs the singlehit release it was built with. Run
-these lines once at the R console:
+The app comes with singlehit. If you use an R version older than the current
+release and the one before it, first follow
+[Older versions of R](../index.html#older-versions-of-r). It sets up Posit
+Public Package Manager so that pak and the dependencies install as ready-built
+binaries instead of being compiled.
+
+If you have not installed singlehit yet, run these lines once at the R console:
 
 ```r
 install.packages("pak")
-pak::pak("seanthimons/singlehit/app@*release")  # the latest app and its singlehit
+pak::pak("seanthimons/singlehit")
 ```
 
-To install a specific release, replace `*release` with its tag, for example
-`app@v0.4.0`. This replaces any other version of singlehit you have installed,
-including a development version from `main`.
+The app needs a few packages that the R functions do not (shiny, bslib, plotly,
+esquisse, readxl, and mirai). The first time you start the app, R offers to
+install any that are missing or outdated; answer yes. To install them together
+with singlehit instead:
 
-If you use an R version older than the current release and the one before it,
-first follow [Older versions of R](../index.html#older-versions-of-r). It sets
-up Posit Public Package Manager so that pak and the dependencies install as
-ready-built binaries instead of being compiled.
+```r
+pak::pak(c("seanthimons/singlehit", "shiny", "bslib", "plotly", "esquisse", "readxl", "mirai"))
+```
+
+Up to v0.5.0 the app was a separate `singlehitapp` package. If you have it
+installed, you can remove it with `remove.packages("singlehitapp")`.
 
 Then start it whenever you want to use it:
 
 ```r
-singlehitapp::run_app()
+singlehit::run_app()
 ```
 
 The app opens in your browser. While it runs, the R console is busy. To stop
 the app, close the browser tab and press Esc (or Ctrl+C) in the console.
 
 If you are working from a clone of the repository, run the app against the
-source code instead:
+source code instead, from the repository root:
 
 ```r
-setwd("app")
-source("dev/run_dev.R")
+source("dev/run_app.R")
 ```
 
 ## Analyse one dataset

@@ -3,5 +3,5 @@
 #' @keywords internal
 #' @importFrom dplyr %>%
 #' @importFrom generics augment glance tidy
-#' @importFrom rlang .data
+#' @importFrom rlang .data :=
 "_PACKAGE"

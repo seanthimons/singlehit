@@ -43,8 +43,14 @@ export(poolability_combinations)
 export(poolability_test)
 export(prediction_curve)
 export(read_dose_response)
+export(run_app)
 importFrom(dplyr,"%>%")
-importFrom(generics,augment)
-importFrom(generics,glance)
-importFrom(generics,tidy)
-importFrom(rlang,.data)
+importFrom(generics,
+  augment,
+  glance,
+  tidy
+)
+importFrom(rlang,
+  ":=",
+  .data
+)

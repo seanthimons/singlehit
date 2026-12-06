@@ -157,6 +157,12 @@ MISMATCH (code does something methodologically different), MISSING (absent).
 
 ### Remaining work, grouped
 
+- **App license follow-up (2026-12-06):** the Shiny app moved into singlehit
+  (`run_app()`) under singlehit's MIT license. Before the merge it was GPL-3
+  because its Explore tab uses esquisse, which is GPL-3. esquisse is now only in
+  Suggests. Decide whether that is enough, or whether to replace the Explore
+  tab's esquisse builder or relicense.
+
 - **Independent of the three-model decision — DONE (2026-07-20):**
   - Item 1: `validate_dose_response_groups()` enforces the fitting criteria on the
     aggregated dose groups (`R/data.R`) as hard errors with explanatory console

@@ -38,7 +38,10 @@ vignettes/*.pdf
 docs/
 
 # Local-only development artifacts and source data (kept out of the public repo)
-/dev/
+/dev/*
+!/dev/run_app.R
+!/dev/benchmark_bootstrap.R
+!/dev/make_qmra_sample.R
 /data/raw/QMRA wiki data_v4.xlsx
 /QMRA wiki data_v4.xlsx
 

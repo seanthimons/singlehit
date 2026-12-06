@@ -10,7 +10,7 @@
 ^renv\.lock$
 ^TODO\.md$
 ^singlehit\.Rcheck$
-^app$
+^app\.R$
 ^AGENTS\.md$
 ^CLAUDE\.md$
 ^vignettes/articles$
