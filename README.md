@@ -130,10 +130,12 @@ options(repos = c(CRAN = "https://packagemanager.posit.co/cran/latest"))
 install.packages("pak")             # if you don't have it yet
 pak::repo_add(CRAN = "PPM@latest") # adds your Linux distribution's binaries
 pak::pak("seanthimons/singlehit")
+pak::pak(c("shiny", "bslib", "plotly", "esquisse", "readxl", "mirai")) # for the Shiny app
 ```
 
-These settings last only for the current R session. The first line also
-covers devtools users. On Linux, pak itself still installs from source; see
+These settings last only for the current R session, so install the app's
+packages here too if you plan to use the app. The first line also covers
+devtools users. On Linux, pak itself still installs from source; see
 [pak's installation guide](https://pak.r-lib.org/reference/install.html) for a
 binary. If your R is older than P3M covers, update R.
 
