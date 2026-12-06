@@ -1,0 +1,13 @@
+.github
+.gitattributes
+.gitleaks.toml
+_pkgdown.yml
+air.toml
+data-raw
+dev
+man
+tests
+vignettes
+NEWS.md
+README.md
+TODO.md
