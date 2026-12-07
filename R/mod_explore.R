@@ -16,12 +16,15 @@ mod_explore_ui <- function(id) {
   ns <- shiny::NS(id)
   shiny::tagList(
     shiny::conditionalPanel(
-      "output.has_analysis != 'yes'",
+      "output.has_data != 'yes'",
       ns = ns,
-      shiny::p(class = "text-muted", "Run the analysis on the Fit tab to explore the results.")
+      shiny::p(
+        class = "text-muted",
+        "Run the analysis on the Fit tab, or load a QMRA wiki workbook on the Data tab, to explore the data."
+      )
     ),
     shiny::conditionalPanel(
-      "output.has_analysis == 'yes'",
+      "output.has_data == 'yes'",
       ns = ns,
       shiny::div(
         class = "mb-3",
@@ -46,6 +49,14 @@ mod_explore_ui <- function(id) {
             "transform to log10. Confidence bands (Fitted curves, once a bootstrap has been run): use the Draw",
             "confidence bands button, or map lower to ymin and upper to ymax, choose the Ribbon geometry, and split",
             "by model and level, for example facet by model and fill by level."
+          )
+        ),
+        shiny::p(
+          class = "text-muted small mb-0",
+          paste(
+            "Once a QMRA wiki workbook is loaded, its dose groups, preferred-model curves, and experiments can be",
+            "explored too, for example faceted by pathogen or host. Map experiment_key to group so each experiment",
+            "gets its own curve, and facet or filter by dose_unit: dose units differ between studies."
           )
         )
       ),
@@ -80,44 +91,67 @@ mod_explore_ui <- function(id) {
 #' @param analysis Reactive returning a `qdr_analysis`, or `NULL`.
 #' @param components Reactive returning the per-experiment dose groups of
 #'   pooled data, or `NULL`. Used only when they add up to the analysed data.
+#' @param workbook `NULL`, or a list of reactives for the QMRA wiki workbook:
+#'   `rows` (from `read_qmra_workbook()`, `NULL` until one is loaded), and the
+#'   Library tab's `experiments` and `curves` built from them.
 #' @return A reactive returning the data frame being explored.
 #' @noRd
-mod_explore_server <- function(id, analysis, components = shiny::reactive(NULL)) {
+mod_explore_server <- function(id, analysis, components = shiny::reactive(NULL), workbook = NULL) {
   shiny::moduleServer(id, function(input, output, session) {
-    output$has_analysis <- shiny::renderText(if (is.null(analysis())) "no" else "yes")
-    shiny::outputOptions(output, "has_analysis", suspendWhenHidden = FALSE)
+    # Judged on the rows alone: the Library tables are only built when a
+    # workbook dataset is explored.
+    has_workbook <- shiny::reactive(!is.null(workbook) && !is.null(workbook$rows()))
+    output$has_data <- shiny::renderText(if (is.null(analysis()) && !has_workbook()) "no" else "yes")
+    shiny::outputOptions(output, "has_data", suspendWhenHidden = FALSE)
 
     matched_components <- shiny::reactive({
       if (!is.null(analysis()) && components_match(components(), analysis()$data)) components()
     })
-    all_datasets <- shiny::reactive(explore_datasets(shiny::req(analysis()), matched_components()))
-    # Offer the sub-study observations only while they exist, and leave them
-    # for the observed groups if they disappear while selected.
+    analysis_datasets <- shiny::reactive({
+      if (!is.null(analysis())) explore_datasets(analysis(), matched_components())
+    })
+    workbook_datasets <- shiny::reactive({
+      if (has_workbook()) explore_workbook_datasets(workbook$rows(), workbook$experiments(), workbook$curves())
+    })
+
+    # Offer what is loaded, keeping the selection while it is still offered and
+    # falling back to the first choice otherwise. With nothing loaded the panel
+    # is hidden; keep the analysis choices the UI starts with.
     # A reactiveVal ignores a set to the same value, so re-running the analysis
     # does not touch the dataset input (which would upset a pending preset).
-    has_substudies <- shiny::reactiveVal(FALSE)
-    shiny::observe(has_substudies(!is.null(matched_components())))
+    # The update is registered before the observer that sets `offered`, so a
+    # value set in the first flush still reaches the input.
+    offered <- shiny::reactiveVal(explore_dataset_choices)
     shiny::observeEvent(
-      has_substudies(),
+      offered(),
       {
         selected <- shiny::isolate(input$dataset)
-        if (!has_substudies() && identical(selected, "substudies")) {
-          selected <- "observed"
+        if (is.null(selected) || !selected %in% offered()) {
+          selected <- offered()[[1L]]
         }
-        shiny::updateSelectInput(session, "dataset", choices = explore_choices(has_substudies()), selected = selected)
+        shiny::updateSelectInput(session, "dataset", choices = offered(), selected = selected)
       },
       ignoreInit = TRUE
     )
+    shiny::observe({
+      has_analysis <- !is.null(analysis())
+      offered(explore_choices(!is.null(matched_components()), has_workbook(), has_analysis || !has_workbook()))
+    })
     # Judged on the data, not on whether a bootstrap is attached: a bootstrap
     # with too few converged replicates gives bare curves with no bands to draw.
     output$has_bands <- shiny::renderText({
-      has_bands <- !is.null(analysis()) && any(!is.na(all_datasets()$curves$lower))
+      has_bands <- !is.null(analysis()) && any(!is.na(analysis_datasets()$curves$lower))
       if (has_bands) "yes" else "no"
     })
     shiny::outputOptions(output, "has_bands", suspendWhenHidden = FALSE)
+    # Read only the source the chosen dataset comes from, so a re-run analysis
+    # or a finished bootstrap does not hand esquisse new data (and reset the
+    # plot) while a workbook dataset is being explored, and the reverse.
     dataset <- shiny::reactive({
-      shiny::req(input$dataset %in% names(all_datasets()))
-      all_datasets()[[input$dataset]]
+      shiny::req(input$dataset)
+      source <- if (input$dataset %in% explore_workbook_choices) workbook_datasets() else analysis_datasets()
+      shiny::req(input$dataset %in% names(source))
+      source[[input$dataset]]
     })
 
     # ymin/ymax are not esquisse defaults but are what enables its ribbon geom.

@@ -18,7 +18,7 @@ test_that("a new analysis replaces the explored data", {
   analysis <- shiny::reactiveVal(example_analysis(c("exponential", "beta_poisson")))
   shiny::testServer(mod_explore_server, args = list(analysis = analysis), {
     session$setInputs(dataset = "curves")
-    expect_equal(output$has_analysis, "yes")
+    expect_equal(output$has_data, "yes")
     expect_setequal(dataset()$model, c("Exponential", "Beta-Poisson"))
 
     analysis(example_analysis(c("exponential", "exact_beta_poisson")))
@@ -30,7 +30,7 @@ test_that("a new analysis replaces the explored data", {
 test_that("without an analysis there is nothing to explore and the empty state shows", {
   shiny::testServer(mod_explore_server, args = list(analysis = shiny::reactiveVal(NULL)), {
     session$setInputs(dataset = "curves")
-    expect_equal(output$has_analysis, "no")
+    expect_equal(output$has_data, "no")
     expect_error(dataset(), class = "shiny.silent.error")
   })
 })
@@ -213,14 +213,90 @@ test_that("sub-study observations are offered only while they match", {
     args = list(analysis = shiny::reactive(pooled$analysis), components = components),
     {
       session$flushReact()
-      expect_true(has_substudies())
+      expect_true("substudies" %in% offered())
       session$setInputs(dataset = "substudies")
       expect_true("experiment" %in% names(dataset()))
 
       components(NULL)
       session$flushReact()
-      expect_false(has_substudies())
-      expect_null(all_datasets()$substudies)
+      expect_false("substudies" %in% offered())
+      expect_null(analysis_datasets()$substudies)
     }
   )
+})
+
+# The sample workbook as app_server hands it to the module: the rows reactive
+# plus the Library tables built from them.
+sample_workbook_input <- function(rows = shiny::reactiveVal(NULL)) {
+  list(
+    rows = rows,
+    experiments = shiny::reactive(library_experiments(shiny::req(rows()))),
+    curves = shiny::reactive(library_curves(shiny::req(rows())))
+  )
+}
+
+test_that("a loaded workbook can be explored without an analysis", {
+  calls <- local_preset_recorder()
+  rows <- shiny::reactiveVal(NULL)
+  shiny::testServer(
+    mod_explore_server,
+    args = list(analysis = shiny::reactiveVal(NULL), workbook = sample_workbook_input(rows)),
+    {
+      session$flushReact()
+      expect_equal(output$has_data, "no")
+
+      rows(read_qmra_workbook(qmra_sample_path()))
+      session$flushReact()
+      expect_equal(output$has_data, "yes")
+      expect_equal(output$has_bands, "no")
+      expect_equal(unname(offered()), unname(explore_workbook_choices))
+      # The analysis datasets are gone, so the picker moves to the first workbook one.
+      expect_equal(calls$log[[1]]$args$selected, "workbook_doses")
+
+      session$setInputs(dataset = "workbook_doses")
+      expect_true(all(c("pathogen", "dose", "response", "dose_unit") %in% names(dataset())))
+
+      session$setInputs(dataset = "workbook_curves")
+      expect_true(all(c("experiment_key", "estimate", "host_group") %in% names(dataset())))
+
+      session$setInputs(dataset = "observed")
+      expect_error(dataset(), class = "shiny.silent.error")
+    }
+  )
+})
+
+test_that("with an analysis and a workbook both are offered and the selection is kept", {
+  calls <- local_preset_recorder()
+  rows <- shiny::reactiveVal(NULL)
+  shiny::testServer(
+    mod_explore_server,
+    args = list(analysis = shiny::reactiveVal(example_analysis()), workbook = sample_workbook_input(rows)),
+    {
+      session$setInputs(dataset = "curves")
+      rows(read_qmra_workbook(qmra_sample_path()))
+      session$flushReact()
+      expect_equal(unname(offered()), unname(c(explore_dataset_choices, explore_workbook_choices)))
+      expect_equal(calls$log[[1]]$args$selected, "curves")
+      expect_true("estimate" %in% names(dataset()))
+    }
+  )
+})
+
+test_that("a new analysis does not hand esquisse new data while a workbook dataset is explored", {
+  analysis <- shiny::reactiveVal(example_analysis())
+  workbook <- sample_workbook_input(shiny::reactiveVal(read_qmra_workbook(qmra_sample_path())))
+  shiny::testServer(mod_explore_server, args = list(analysis = analysis, workbook = workbook), {
+    session$setInputs(dataset = "workbook_doses")
+    runs <- 0L
+    shiny::observe({
+      dataset()
+      runs <<- runs + 1L
+    })
+    session$flushReact()
+    expect_equal(runs, 1L)
+
+    analysis(example_analysis(c("exponential", "exact_beta_poisson")))
+    session$flushReact()
+    expect_equal(runs, 1L)
+  })
 })

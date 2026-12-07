@@ -37,3 +37,12 @@ test_that("pooled data sent from the Pooling tab become the current dataset", {
     expect_setequal(unique(upload$components()$experiment), c("#108 (Iowa strain)", "#139 (Iowa isolate)"))
   })
 })
+
+test_that("a loaded workbook can be explored on the Explore tab", {
+  shiny::testServer(app_server, {
+    session$setInputs(`upload-sample_workbook` = 1)
+    session$setInputs(`explore-dataset` = "workbook_curves")
+    expect_true(all(c("experiment_key", "pathogen", "dose", "estimate") %in% names(explore())))
+    expect_setequal(unique(explore()$experiment_key), unique(library_tab$curves()$experiment_key))
+  })
+})
