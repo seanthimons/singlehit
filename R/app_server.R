@@ -40,7 +40,13 @@ app_server <- function(input, output, session) {
   # finishes; Compare does not use them.
   analysis_with_bands <- mod_bootstrap_server("bootstrap", analysis)
   # Pooled data also carry each experiment's dose groups, for colouring and
-  # exploring the observed points by sub-study.
+  # exploring the observed points by sub-study. Explore also offers the loaded
+  # workbook, reusing the tables the Library tab builds from it.
   mod_figures_server("figures", analysis_with_bands, upload$components)
-  mod_explore_server("explore", analysis_with_bands, upload$components)
+  explore <- mod_explore_server(
+    "explore",
+    analysis_with_bands,
+    upload$components,
+    workbook = list(rows = upload$workbook, experiments = library_tab$experiments, curves = library_tab$curves)
+  )
 }

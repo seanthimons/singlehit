@@ -89,7 +89,8 @@ Compare, Bootstrap, Plots, and Explore.
    observed dose groups, the fitted curves, or the residuals. After a
    bootstrap, **Draw confidence bands** creates a ribbon plot of the fitted
    curves on a log dose axis. To hover and zoom, turn on "Use {plotly} to
-   render plot" under Options.
+   render plot" under Options. A loaded QMRA wiki workbook can be explored here
+   too; see [Browse the QMRA wiki library and test pooling](#browse-the-qmra-wiki-library-and-test-pooling).
 
 ## Browse the QMRA wiki library and test pooling
 
@@ -111,6 +112,15 @@ Fit.
      three doses, say why instead.
    - To test pooling, choose two or more experiments under **Pooling set** and
      press **Test poolability**.
+   - To build your own plots of the whole workbook, open the **Explore** tab.
+     Under **Data to explore**, choose the workbook's dose groups (with the
+     observed proportion as `response`), its preferred-model curves, or one row
+     per experiment. Each comes with the normalised metadata, so you can facet
+     by pathogen, host, route, outcome, or dose unit. Drag `experiment_key` to
+     group so each experiment gets its own curve, set the X-axis transform to
+     log10, and use esquisse's filter to narrow the experiments. Dose units
+     differ between studies, so facet or filter by `dose_unit`. You do not need
+     to run Fit first.
 3. **Pooling.** Before the test will run, you must answer **Why do these
    experiments belong together?** For example: same pathogen, host, route, and
    outcome. Decide this before you look at any results. Then press

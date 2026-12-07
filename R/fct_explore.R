@@ -83,14 +83,75 @@ explore_datasets <- function(analysis, components = NULL) {
   out
 }
 
-#' Explore dataset choices, with the sub-study observations when available
+#' Datasets offered on the Explore tab once a QMRA wiki workbook is loaded
+#'
+#' The `workbook_` prefix tells the Explore module which source a choice comes
+#' from.
 #' @noRd
-explore_choices <- function(has_substudies) {
-  if (has_substudies) {
-    c(explore_dataset_choices, "Sub-study observations (pooled data)" = "substudies")
-  } else {
-    explore_dataset_choices
-  }
+explore_workbook_choices <- c(
+  "Workbook dose groups" = "workbook_doses",
+  "Workbook preferred-model curves" = "workbook_curves",
+  "Workbook experiments" = "workbook_experiments"
+)
+
+#' Data frames behind the Explore tab for a QMRA wiki workbook
+#'
+#' - `workbook_doses`: one row per dose group with counts, with the normalised
+#'   metadata and `total` and `response` (the observed proportion, `NA` for a
+#'   group with no subjects), named as in the analysed data. Experiments that
+#'   report only parameters have no dose groups and are left out.
+#' - `workbook_curves`: each experiment's preferred-model curve with its
+#'   metadata, so curves can be faceted and coloured like the dose groups.
+#' - `workbook_experiments`: one row per experiment.
+#'
+#' @param rows Output of `read_qmra_workbook()`.
+#' @param experiments Output of `library_experiments()` for `rows`.
+#' @param curves Output of `library_curves()` for `rows`.
+#' @return A named list of data frames.
+#' @noRd
+explore_workbook_datasets <- function(rows, experiments, curves) {
+  doses <- rows[stats::complete.cases(rows[c("dose", "positive", "negative")]), , drop = FALSE]
+  # `model` repeats `model_label` and `parameters` is free text: neither is
+  # anything to plot.
+  doses <- doses[setdiff(names(doses), c("model", "parameters"))]
+  doses$total <- doses$positive + doses$negative
+  doses$response <- ifelse(doses$total > 0, doses$positive / doses$total, NA_real_)
+  rownames(doses) <- NULL
+
+  metadata <- c(
+    "experiment_key",
+    "experiment_id",
+    "pathogen",
+    "category",
+    "response_type",
+    "outcome_group",
+    "dose_unit",
+    "host_group",
+    "route_group",
+    "strain",
+    "model_label",
+    "wiki_pooled"
+  )
+  matched <- experiments[match(curves$experiment_key, experiments$experiment_key), metadata, drop = FALSE]
+  workbook_curves <- cbind(matched, curves[c("dose", "estimate", "source")])
+  rownames(workbook_curves) <- NULL
+
+  list(workbook_doses = doses, workbook_curves = workbook_curves, workbook_experiments = experiments)
+}
+
+#' Explore dataset choices for what is loaded
+#'
+#' @param has_substudies Whether the analysed data are pooled and come with
+#'   their sub-study observations.
+#' @param has_workbook Whether a QMRA wiki workbook is loaded.
+#' @param has_analysis Whether to offer the analysis datasets.
+#' @noRd
+explore_choices <- function(has_substudies, has_workbook = FALSE, has_analysis = TRUE) {
+  c(
+    if (has_analysis) explore_dataset_choices,
+    if (has_analysis && has_substudies) c("Sub-study observations (pooled data)" = "substudies"),
+    if (has_workbook) explore_workbook_choices
+  )
 }
 
 #' Input ids inside esquisse's module, relative to the Explore module

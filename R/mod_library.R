@@ -88,8 +88,9 @@ mod_library_ui <- function(id) {
 #' @return A list of reactives: `sent`, `NULL` until an experiment is sent and
 #'   then a list of `data`, `label`, and `sent` (a counter that changes on every
 #'   send); `pool_set`, `NULL` until "Test poolability" is pressed and then a
-#'   list of `keys` and a `sent` counter; and `experiments`, the
-#'   `library_experiments()` table, so other tabs need not rebuild it.
+#'   list of `keys` and a `sent` counter; and `experiments` and `curves`, the
+#'   `library_experiments()` and `library_curves()` tables, so other tabs need
+#'   not rebuild them.
 #' @noRd
 mod_library_server <- function(id, rows) {
   shiny::moduleServer(id, function(input, output, session) {
@@ -261,6 +262,6 @@ mod_library_server <- function(id, rows) {
         sent = count()
       ))
     })
-    list(sent = sent, pool_set = pool_sent, experiments = experiments)
+    list(sent = sent, pool_set = pool_sent, experiments = experiments, curves = curves)
   })
 }

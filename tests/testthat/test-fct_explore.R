@@ -78,3 +78,45 @@ test_that("pooled data add the sub-study observations with fitted values", {
   expect_true("substudies" %in% explore_choices(TRUE))
   expect_false("substudies" %in% explore_choices(FALSE))
 })
+
+test_that("a workbook gives dose groups, curves with metadata, and experiments", {
+  rows <- read_qmra_workbook(qmra_sample_path())
+  experiments <- library_experiments(rows)
+  curves <- library_curves(rows)
+  datasets <- explore_workbook_datasets(rows, experiments, curves)
+  expect_named(datasets, unname(explore_workbook_choices))
+  expect_true(all(make.names(names(datasets)) == names(datasets)))
+
+  doses <- datasets$workbook_doses
+  # The parameter-only experiment has no dose groups to plot.
+  expect_false(anyNA(doses$dose))
+  expect_equal(nrow(doses), sum(!is.na(rows$dose)))
+  expect_equal(doses$total, doses$positive + doses$negative)
+  expect_true(all(doses$response >= 0 & doses$response <= 1))
+  expect_false(any(c("model", "parameters") %in% names(doses)))
+
+  workbook_curves <- datasets$workbook_curves
+  expect_equal(nrow(workbook_curves), nrow(curves))
+  expect_equal(workbook_curves$experiment_key, curves$experiment_key)
+  expect_equal(workbook_curves$estimate, curves$estimate)
+  expect_false(anyNA(workbook_curves$pathogen))
+  expect_true(all(c("dose_unit", "host_group", "outcome_group", "model_label") %in% names(workbook_curves)))
+
+  expect_identical(datasets$workbook_experiments, experiments)
+})
+
+test_that("a dose group with no subjects has no observed response", {
+  rows <- read_qmra_workbook(qmra_sample_path())
+  rows$positive[[1L]] <- 0
+  rows$negative[[1L]] <- 0
+  doses <- explore_workbook_datasets(rows, library_experiments(rows), library_curves(rows)[0L, ])$workbook_doses
+  expect_true(is.na(doses$response[[1L]]))
+})
+
+test_that("explore_choices offers what is loaded", {
+  expect_equal(explore_choices(FALSE), explore_dataset_choices)
+  expect_equal(explore_choices(FALSE, has_workbook = TRUE, has_analysis = FALSE), explore_workbook_choices)
+  both <- explore_choices(TRUE, has_workbook = TRUE)
+  expect_equal(unname(both), c(unname(explore_dataset_choices), "substudies", unname(explore_workbook_choices)))
+  expect_false("substudies" %in% explore_choices(TRUE, has_workbook = TRUE, has_analysis = FALSE))
+})
