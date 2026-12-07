@@ -22,4 +22,4 @@ jobs:
       contents: read
       pages: write
       id-token: write
-    uses: seanthimons/baseline/.github/workflows/pkgdown.yaml@ad7b0409c5ae8d28f293826fef0819bd74c7b9e0 # v2.2.0
+    uses: seanthimons/baseline/.github/workflows/pkgdown.yaml@0361db90d5b630dc8d204fb83cc5d17b8925a348 # v2.3.1
