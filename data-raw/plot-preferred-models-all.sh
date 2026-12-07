@@ -9,4 +9,5 @@ for n in 3 4; do
   r "03-group-x-outcome-$n"  --facet-group-outcome --outcomes=$n
   r "04-taxa-x-outcome-$n"   --facet-taxa-outcome  --outcomes=$n
   r "05-taxa-by-genus-$n"    --facet-taxa-genus    --outcomes=$n
+  r "06-host-x-outcome-$n"   --facet-host-outcome  --outcomes=$n
 done
