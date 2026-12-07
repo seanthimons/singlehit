@@ -3,11 +3,12 @@
 # facet-mode (optional, one of):
 #   --facet-outcome        outcome rows only
 #   --facet-group-outcome  outcome rows x pathogen group columns
+#   --facet-host-outcome   outcome rows x host columns, coloured by pathogen group
 #   --facet-taxa-outcome   outcome rows x bacterial taxa split + other groups
 #   --facet-taxa-genus     as above, coloured by genus
 # --outcomes=3 uses the original three outcome rows (infection or detection merged); default is four (--outcomes=4).
 args <- commandArgs(trailingOnly = TRUE)
-modes <- c("--facet-outcome", "--facet-group-outcome", "--facet-taxa-outcome", "--facet-taxa-genus")
+modes <- c("--facet-outcome", "--facet-group-outcome", "--facet-host-outcome", "--facet-taxa-outcome", "--facet-taxa-genus")
 three_outcomes <- "--outcomes=3" %in% args
 args <- setdiff(args, c("--outcomes=3", "--outcomes=4"))
 if (length(args) < 2L || length(args) > 3L || (length(args) == 3L && !args[[3L]] %in% modes)) {
@@ -17,10 +18,12 @@ mode <- if (length(args) == 3L) args[[3L]] else ""
 facet_outcome <- mode == "--facet-outcome"
 facet_taxa <- mode %in% c("--facet-taxa-outcome", "--facet-taxa-genus")
 color_genus <- mode == "--facet-taxa-genus"
-facet_grid <- mode == "--facet-group-outcome" || facet_taxa
+facet_host <- mode == "--facet-host-outcome"
+facet_grid <- mode == "--facet-group-outcome" || facet_taxa || facet_host
 
 pkgload::load_all(".", quiet = TRUE)
 raw <- readxl::read_excel(args[[1L]], sheet = "raw data", .name_repair = "minimal")
+raw$experiment_id <- library_fill_experiment_ids(raw)
 key <- paste(raw$experiment_id, raw$pathogen, raw[["Response type"]], raw[["Preferred model"]], sep = "|")
 experiments <- split(raw, key)
 skipped <- character()
@@ -66,6 +69,7 @@ curves <- purrr::map_dfr(names(experiments), function(study_key) {
       pathogen = experiment$pathogen[[1L]],
       group = tools::toTitleCase(tolower(experiment$pathogen_category[[1L]])),
       outcome = experiment[["Response type"]][[1L]],
+      host = library_host_group(experiment[["Host type"]][[1L]]),
       source = "Workbook parameters"
     ))
   }
@@ -77,6 +81,7 @@ curves <- purrr::map_dfr(names(experiments), function(study_key) {
       pathogen = experiment$pathogen[[1L]],
       group = tools::toTitleCase(tolower(experiment$pathogen_category[[1L]])),
       outcome = experiment[["Response type"]][[1L]],
+      host = library_host_group(experiment[["Host type"]][[1L]]),
       source = "Refit from counts"
     )
 })
@@ -139,7 +144,7 @@ plot <- ggplot2::ggplot(curves, ggplot2::aes(x = .data$dose, y = .data$estimate,
   ) +
   ggplot2::theme_minimal(base_size = 11)
 if (facet_outcome) plot <- plot + ggplot2::facet_wrap(ggplot2::vars(.data$outcome_group), ncol = 1)
-if (facet_grid) plot <- plot + ggplot2::facet_grid(rows = ggplot2::vars(.data$outcome_group), cols = ggplot2::vars(.data$group), labeller = ggplot2::labeller(group = ggplot2::label_wrap_gen(14)))
+if (facet_grid) plot <- plot + ggplot2::facet_grid(rows = ggplot2::vars(.data$outcome_group), cols = ggplot2::vars(.data[[if (facet_host) "host" else "group"]]), labeller = ggplot2::labeller(group = ggplot2::label_wrap_gen(14)))
 
 ggplot2::ggsave(args[[2L]], plot, width = if (facet_taxa) 15 else if (facet_grid) 12 else 10, height = if (facet_grid) 3.5 * length(outcome_levels) else if (facet_outcome) 2.75 * length(outcome_levels) else 6, dpi = 160)
 cat(sprintf("Plotted %d of %d experiments.\n", length(unique(curves$study_key)), length(experiments)))
