@@ -23,6 +23,7 @@ facet_grid <- mode == "--facet-group-outcome" || facet_taxa || facet_host
 
 pkgload::load_all(".", quiet = TRUE)
 raw <- readxl::read_excel(args[[1L]], sheet = "raw data", .name_repair = "minimal")
+raw$experiment_id <- library_fill_experiment_ids(raw)
 key <- paste(raw$experiment_id, raw$pathogen, raw[["Response type"]], raw[["Preferred model"]], sep = "|")
 experiments <- split(raw, key)
 skipped <- character()

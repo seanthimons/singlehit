@@ -55,6 +55,7 @@ read_qmra_workbook <- function(path) {
   # Optional: the agent strain or isolate, often what separates experiments
   # on the same pathogen (Cryptosporidium Iowa, TAMU, and UCP isolates).
   strain <- if ("Agent Strain" %in% names(raw)) raw[["Agent Strain"]] else rep(NA_character_, nrow(raw))
+  raw$experiment_id <- library_fill_experiment_ids(raw)
   raw <- as.data.frame(raw[library_required_columns], stringsAsFactors = FALSE)
   rows <- data.frame(
     experiment_id = trimws(as.character(raw$experiment_id)),
@@ -92,6 +93,65 @@ read_qmra_workbook <- function(path) {
   rows$wiki_pooled <- grepl(",|&|\\band\\b|pooled", rows$experiment_id, ignore.case = TRUE)
   rownames(rows) <- NULL
   rows
+}
+
+#' Fill blank experiment ids with a placeholder UUID per experiment
+#'
+#' A stopgap until the workbook has real ids: the rows added in v7 have none.
+#' Each run of consecutive blank-id rows with the same metadata is one
+#' experiment and gets a name-based (version 3) UUID made from its first row
+#' number and metadata, so the same workbook gives the same ids on every read.
+#' Rows with no pathogen are left blank.
+#'
+#' @param raw The workbook's "raw data" sheet.
+#' @return The trimmed `experiment_id` column as character, blanks filled.
+#' @noRd
+library_fill_experiment_ids <- function(raw) {
+  id <- trimws(as.character(raw$experiment_id))
+  pathogen <- trimws(as.character(raw$pathogen))
+  blank <- (is.na(id) | !nzchar(id)) & !is.na(pathogen) & nzchar(pathogen)
+  if (!any(blank)) {
+    return(id)
+  }
+  columns <- c(
+    "pathogen",
+    "Exposure route",
+    "Dose Units",
+    "Host type",
+    "Preferred model",
+    "Optimized parameters",
+    "Response type",
+    "Agent Strain",
+    "Reference"
+  )
+  columns <- intersect(columns, names(raw))
+  # paste() turns NA into "NA", so the comparison below never meets an NA.
+  metadata <- do.call(paste, c(lapply(raw[columns], function(x) trimws(as.character(x))), sep = "\r"))
+  continues <- c(FALSE, blank[-length(blank)] & metadata[-1L] == metadata[-length(metadata)])
+  starts <- which(blank & !continues)
+  files <- vapply(seq_along(starts), function(i) tempfile(), character(1L))
+  on.exit(unlink(files), add = TRUE)
+  for (i in seq_along(starts)) {
+    writeBin(charToRaw(enc2utf8(paste("qmra-wiki", starts[[i]], metadata[[starts[[i]]]]))), files[[i]])
+  }
+  hex <- unname(tools::md5sum(files))
+  # Version 3 and RFC 4122 variant bits.
+  variant <- sprintf("%x", bitwOr(bitwAnd(strtoi(substr(hex, 17L, 17L), 16L), 3L), 8L))
+  uuid <- paste0(
+    substr(hex, 1L, 8L),
+    "-",
+    substr(hex, 9L, 12L),
+    "-3",
+    substr(hex, 14L, 16L),
+    "-",
+    variant,
+    substr(hex, 18L, 20L),
+    "-",
+    substr(hex, 21L, 32L)
+  )
+  block <- cumsum(blank & !continues)
+  id[blank] <- uuid[block[blank]]
+  id
 }
 
 #' @noRd

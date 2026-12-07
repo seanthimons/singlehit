@@ -54,6 +54,47 @@ test_that("the sample workbook reads into one row per dose group", {
   expect_false(any(rows$wiki_pooled[rows$experiment_id == "21"]))
 })
 
+test_that("blank experiment ids get one stable UUID per experiment", {
+  raw <- data.frame(
+    pathogen = c("A", "A", "A", "A", "A", "B", "B", "A", NA),
+    experiment_id = c("7", "7", NA, " ", NA, NA, NA, NA, NA),
+    `Host type` = c("mice", "mice", "mice", "mice", "rat", "rat", "rat", "mice", NA),
+    `Optimized parameters` = c("k = 1", "k = 1", "k = 1", "k = 1", "k = 1", "k = 2", "k = 2", "k = 1", NA),
+    check.names = FALSE
+  )
+  id <- library_fill_experiment_ids(raw)
+  expect_equal(id[1:2], c("7", "7"))
+  # Same metadata as the id'd rows above, but blank: a new experiment.
+  expect_equal(id[[3L]], id[[4L]])
+  expect_false(id[[3L]] %in% id[c(5L, 6L, 8L)])
+  expect_false(id[[5L]] == id[[6L]])
+  expect_equal(id[[6L]], id[[7L]])
+  # Same metadata as rows 3 and 4, but not next to them.
+  expect_false(id[[8L]] == id[[3L]])
+  expect_true(is.na(id[[9L]]))
+  expect_match(id[3:8], "^[0-9a-f]{8}-[0-9a-f]{4}-3[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$")
+  expect_identical(library_fill_experiment_ids(raw), id)
+  expect_equal(library_fill_experiment_ids(raw[1:2, ]), c("7", "7"))
+})
+
+test_that("experiments with blank ids are read, not dropped", {
+  skip_if_not_installed("writexl")
+  raw <- as.data.frame(readxl::read_excel(qmra_sample_path(), sheet = "raw data", .name_repair = "minimal"))
+  key <- paste(raw$experiment_id, raw$pathogen, raw[["Response type"]], raw[["Preferred model"]], sep = "|")
+  blank <- raw[key == "71|Rotavirus|infection|beta-Poisson", ]
+  blank$experiment_id <- NA
+  path <- withr::local_tempfile(fileext = ".xlsx")
+  writexl::write_xlsx(list(`raw data` = rbind(raw, blank)), path)
+  rows <- read_qmra_workbook(path)
+  filled <- rows[!rows$experiment_id %in% raw$experiment_id, ]
+  expect_equal(nrow(filled), nrow(blank))
+  expect_length(unique(filled$experiment_key), 1L)
+  expect_false(any(filled$wiki_pooled))
+  expect_true(library_experiments(rows)$fittable[
+    library_experiments(rows)$experiment_key == filled$experiment_key[[1L]]
+  ])
+})
+
 test_that("a workbook without the raw data sheet is rejected", {
   skip_if_not_installed("writexl")
   path <- withr::local_tempfile(fileext = ".xlsx")
