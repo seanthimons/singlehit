@@ -1,6 +1,33 @@
 
 
 
+## singlehit v0.6.1 (2026-12-07)
+
+#### New features
+
+- add host x outcome facet mode to preferred-model overview
+  ([92d1bda](https://github.com/seanthimons/singlehit/tree/92d1bda64931d625041ca8935d5185b7a4c7fb80))
+
+#### Build
+
+- deploy the app to Posit Connect Cloud from GitHub
+  ([baf628d](https://github.com/seanthimons/singlehit/tree/baf628d2783c3c557f283847ba5899995d7d5470))
+
+#### Other changes
+
+- release v0.6.1
+  ([a859fa5](https://github.com/seanthimons/singlehit/tree/a859fa55010e03f0de95693569d11988b961155e))
+
+#### Shiny app
+
+- explore a loaded QMRA workbook on the Explore tab
+  ([a43895d](https://github.com/seanthimons/singlehit/tree/a43895d919bbf029eba450a91011fbbab655e486))
+- give blank-id QMRA wiki experiments placeholder UUIDs
+  ([e736200](https://github.com/seanthimons/singlehit/tree/e73620004207bf416c43321f647aea5f42cd9f9e))
+
+Full set of changes:
+[`v0.6.0...v0.6.1`](https://github.com/seanthimons/singlehit/compare/v0.6.0...v0.6.1)
+
 ## singlehit v0.6.0 (2026-12-06)
 
 #### Breaking changes
@@ -28,7 +55,7 @@
 #### Other changes
 
 - release v0.6.0
-  ([81aa2d2](https://github.com/seanthimons/singlehit/tree/81aa2d255b134f7fdfa054fba910637f80abefc7))
+  ([4dfb493](https://github.com/seanthimons/singlehit/tree/4dfb4939864f2fdee2fc883eece198f650bb99cb))
 - download the logo wordmark font when it is not installed
   ([26831f7](https://github.com/seanthimons/singlehit/tree/26831f797d7165a0f71d4640a0586899940ff063))
 - run the draft logo script with source() and download its data
