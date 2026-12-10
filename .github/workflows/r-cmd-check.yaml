@@ -16,7 +16,7 @@ permissions:
 jobs:
   r-cmd-check:
     name: R CMD check
-    uses: seanthimons/baseline/.github/workflows/r-cmd-check.yaml@ad7b0409c5ae8d28f293826fef0819bd74c7b9e0 # v2.2.0
+    uses: seanthimons/baseline/.github/workflows/r-cmd-check.yaml@0361db90d5b630dc8d204fb83cc5d17b8925a348 # v2.3.1
     with:
       matrix: >-
         [{"os":"ubuntu-latest","r":"release"},
