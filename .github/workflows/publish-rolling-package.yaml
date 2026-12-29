@@ -12,7 +12,7 @@ jobs:
     name: Rolling prerelease
     permissions:
       contents: write
-    uses: seanthimons/baseline/.github/workflows/rolling-prerelease.yaml@ad7b0409c5ae8d28f293826fef0819bd74c7b9e0 # v2.2.0
+    uses: seanthimons/baseline/.github/workflows/rolling-prerelease.yaml@3ff5c70279f8801422b6ad298b0e500e7e9f0ffd # v2.5.0
     with:
       ref: main
       tag: package-latest

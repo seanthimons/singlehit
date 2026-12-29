@@ -33,7 +33,7 @@ jobs:
     name: Release
     permissions:
       contents: write
-    uses: seanthimons/baseline/.github/workflows/release-r-package.yaml@ad7b0409c5ae8d28f293826fef0819bd74c7b9e0 # v2.2.0
+    uses: seanthimons/baseline/.github/workflows/release-r-package.yaml@3ff5c70279f8801422b6ad298b0e500e7e9f0ffd # v2.5.0
     with:
       release-mode: ${{ inputs.release-mode || 'prepare-pr' }}
       version-type: ${{ inputs.version-type || 'patch' }}
