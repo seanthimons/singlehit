@@ -126,7 +126,7 @@ add_bootstrap <- function(object, bootstraps) {
       is.data.frame(bootstraps) ||
       length(bootstraps) == 0L ||
       is.null(names(bootstraps)) ||
-      any(!nzchar(names(bootstraps))) ||
+      !all(nzchar(names(bootstraps))) ||
       anyDuplicated(names(bootstraps)) > 0L
   ) {
     stop("`bootstraps` must be a non-empty named list of qdr_bootstrap objects.", call. = FALSE)

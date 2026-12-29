@@ -73,10 +73,16 @@ test_that("invalid grouped counts fail before fitting", {
 
 test_that("optional experiment metadata survives coercion, import, and fitting", {
   input <- data.frame(
-    dose = c(1, 1, 10, 100), pos = c(1, 2, 4, 3), neg = c(3, 2, 0, 1),
-    study_id = "trial_a", host = "human", dose_unit = "FFU",
-    endpoint = "infection", citation = "Example study",
-    total = 999, response = 999
+    dose = c(1, 1, 10, 100),
+    pos = c(1, 2, 4, 3),
+    neg = c(3, 2, 0, 1),
+    study_id = "trial_a",
+    host = "human",
+    dose_unit = "FFU",
+    endpoint = "infection",
+    citation = "Example study",
+    total = 999,
+    response = 999
   )
   result <- as_dose_response(input)
   expect_equal(result$positive, c(3, 4, 3))
@@ -108,6 +114,8 @@ test_that("optional experiment metadata survives coercion, import, and fitting",
   example <- read_dose_response(example_path)
   expect_equal(example$study_id, rep("example_trial", 3))
   template_path <- system.file("extdata", "dose-response-template.csv", package = "singlehit")
-  expect_identical(names(readr::read_csv(template_path, show_col_types = FALSE)),
-                   c("study_id", "host", "dose_unit", "endpoint", "dose", "positive", "negative"))
+  expect_identical(
+    names(readr::read_csv(template_path, show_col_types = FALSE)),
+    c("study_id", "host", "dose_unit", "endpoint", "dose", "positive", "negative")
+  )
 })

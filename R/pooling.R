@@ -164,12 +164,20 @@ poolability_combinations <- function(
 ) {
   standardized <- standardize_datasets(datasets)
   n <- length(standardized)
-  if (!is.numeric(max_datasets) || length(max_datasets) != 1L ||
-      !is.finite(max_datasets) || max_datasets < 2 || max_datasets != floor(max_datasets)) {
+  if (
+    !is.numeric(max_datasets) ||
+      length(max_datasets) != 1L ||
+      !is.finite(max_datasets) ||
+      max_datasets < 2 ||
+      max_datasets != floor(max_datasets)
+  ) {
     stop("`max_datasets` must be a whole number of at least two.", call. = FALSE)
   }
   if (n < 2L || n > max_datasets) {
-    stop(sprintf("Combination reporting requires between two and %d datasets (got %d).", max_datasets, n), call. = FALSE)
+    stop(
+      sprintf("Combination reporting requires between two and %d datasets (got %d).", max_datasets, n),
+      call. = FALSE
+    )
   }
   models <- validate_model_set(models)
   validate_alpha(alpha)
@@ -179,8 +187,10 @@ poolability_combinations <- function(
     labels <- names(standardized)[idx]
     result <- pool_test_rows(fit, idx, models, alpha)
     dplyr::bind_cols(
-      tibble::tibble(combination = rep(paste(labels, collapse = " + "), nrow(result)),
-                     datasets = rep(list(labels), nrow(result))),
+      tibble::tibble(
+        combination = rep(paste(labels, collapse = " + "), nrow(result)),
+        datasets = rep(list(labels), nrow(result))
+      ),
       result
     )
   })
@@ -463,7 +473,11 @@ exhaustive_partitions <- function(fit, model, labels, alpha) {
   weight <- exp(-delta_aic / 2)
   groups <- lapply(partitions, function(partition) lapply(partition, function(idx) labels[idx]))
   tibble::tibble(
-    partition = vapply(groups, function(g) paste(vapply(g, paste, character(1), collapse = " + "), collapse = " | "), character(1)),
+    partition = vapply(
+      groups,
+      function(g) paste(vapply(g, paste, character(1), collapse = " + "), collapse = " | "),
+      character(1)
+    ),
     groups = groups,
     n_groups = n_groups,
     min_p_value = min_p,

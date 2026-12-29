@@ -144,14 +144,20 @@ as_dose_response <- function(data, dose = NULL, positive = NULL, negative = NULL
 
   metadata_names <- setdiff(source_names, c(selected, "total", "response"))
   if (any(metadata_names %in% c("dose", "positive", "negative"))) {
-    stop("Metadata cannot use the reserved column names `dose`, `positive`, or `negative` when mapping other count columns.", call. = FALSE)
+    stop(
+      "Metadata cannot use the reserved column names `dose`, `positive`, or `negative` when mapping other count columns.",
+      call. = FALSE
+    )
   }
   metadata <- tibble::as_tibble(data[metadata_names])
   for (column in intersect(metadata_names, c("study_id", "host", "dose_unit", "endpoint"))) {
     value <- metadata[[column]]
-    if (anyNA(value) || any(!nzchar(trimws(as.character(value)))) || dplyr::n_distinct(value) != 1L) {
+    if (anyNA(value) || !all(nzchar(trimws(as.character(value)))) || dplyr::n_distinct(value) != 1L) {
       stop(
-        sprintf("`%s` must contain one non-blank value per dataset. Split different experiments, hosts, units, or endpoints into separate data frames.", column),
+        sprintf(
+          "`%s` must contain one non-blank value per dataset. Split different experiments, hosts, units, or endpoints into separate data frames.",
+          column
+        ),
         call. = FALSE
       )
     }
@@ -162,7 +168,13 @@ as_dose_response <- function(data, dose = NULL, positive = NULL, negative = NULL
     dplyr::summarise(dplyr::across(dplyr::all_of(metadata_names), dplyr::n_distinct), .groups = "drop")
   for (column in metadata_names) {
     if (any(conflicts[[column]] > 1L)) {
-      stop(sprintf("Metadata column `%s` disagrees between rows sharing a dose; resolve the values or split the datasets before coercion.", column), call. = FALSE)
+      stop(
+        sprintf(
+          "Metadata column `%s` disagrees between rows sharing a dose; resolve the values or split the datasets before coercion.",
+          column
+        ),
+        call. = FALSE
+      )
     }
   }
 
@@ -199,7 +211,7 @@ detect_column <- function(source_names, normalized_names, candidates, label) {
 validate_dose_response_columns <- function(data) {
   for (column in names(data)) {
     value <- data[[column]]
-    if (!is.numeric(value) || any(!is.finite(value))) {
+    if (!is.numeric(value) || !all(is.finite(value))) {
       stop(sprintf("`%s` must contain only finite numeric values.", column), call. = FALSE)
     }
   }

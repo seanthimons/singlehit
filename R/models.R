@@ -28,13 +28,13 @@ beta_poisson_response <- function(dose, alpha, n50) {
 }
 
 validate_prediction_arguments <- function(dose, ...) {
-  if (!is.numeric(dose) || any(!is.finite(dose)) || any(dose < 0)) {
+  if (!is.numeric(dose) || !all(is.finite(dose)) || any(dose < 0)) {
     stop("`dose` must contain only finite, non-negative values.", call. = FALSE)
   }
   parameters <- list(...)
   for (parameter in names(parameters)) {
     value <- parameters[[parameter]]
-    if (!is.numeric(value) || any(!is.finite(value)) || any(value <= 0)) {
+    if (!is.numeric(value) || !all(is.finite(value)) || any(value <= 0)) {
       stop(sprintf("`%s` must contain only finite, positive values.", parameter), call. = FALSE)
     }
   }
