@@ -13,6 +13,8 @@
 !/.gitleaks.toml
 !/.Rbuildignore
 !/.rscignore
+!/.git-blame-ignore-revs
+!/.pre-commit-config.yaml
 
 # Output files from R CMD build
 /*.tar.gz

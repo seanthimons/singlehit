@@ -454,7 +454,7 @@ bootstrap_confint <- function(object, levels = c(0.95, 0.99)) {
 }
 
 validate_confidence_levels <- function(levels) {
-  if (!is.numeric(levels) || length(levels) == 0L || any(!is.finite(levels)) || any(levels <= 0 | levels >= 1)) {
+  if (!is.numeric(levels) || length(levels) == 0L || !all(is.finite(levels)) || any(levels <= 0 | levels >= 1)) {
     stop("`levels` must contain values strictly between zero and one.", call. = FALSE)
   }
   invisible(levels)

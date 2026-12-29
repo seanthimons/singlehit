@@ -36,16 +36,33 @@ keys <- c(
   "252|scrapie|infection|exponential"
 )
 columns <- c(
-  "pathogen_category", "pathogen", "experiment_id", "Exposure route", "# of Doses",
-  "Agent Strain", "Dose Units", "Host type", "Preferred model", "LD50/ID50",
-  "Optimized parameters", "Response type", "Reference", "Dose", "Positive",
-  "Negative", "Total", "ref_doi", "wiki_link"
+  "pathogen_category",
+  "pathogen",
+  "experiment_id",
+  "Exposure route",
+  "# of Doses",
+  "Agent Strain",
+  "Dose Units",
+  "Host type",
+  "Preferred model",
+  "LD50/ID50",
+  "Optimized parameters",
+  "Response type",
+  "Reference",
+  "Dose",
+  "Positive",
+  "Negative",
+  "Total",
+  "ref_doi",
+  "wiki_link"
 )
 
 raw <- readxl::read_excel(args[[1L]], sheet = "raw data", .name_repair = "minimal")
 raw <- as.data.frame(raw[columns], check.names = FALSE)
 key <- paste(
-  trimws(raw$experiment_id), trimws(raw$pathogen), trimws(raw[["Response type"]]),
+  trimws(raw$experiment_id),
+  trimws(raw$pathogen),
+  trimws(raw[["Response type"]]),
   trimws(raw[["Preferred model"]]),
   sep = "|"
 )

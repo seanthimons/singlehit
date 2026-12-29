@@ -257,7 +257,7 @@ estimate_median_dose <- function(data) {
 }
 
 validate_start <- function(start, expected_names) {
-  if (!is.numeric(start) || !identical(names(start), expected_names) || any(!is.finite(start)) || any(start <= 0)) {
+  if (!is.numeric(start) || !identical(names(start), expected_names) || !all(is.finite(start)) || any(start <= 0)) {
     stop(
       sprintf("`start` must be a positive named numeric vector: %s.", paste(expected_names, collapse = ", ")),
       call. = FALSE
@@ -284,7 +284,7 @@ model_label <- function(model) {
 #' @export
 effective_dose <- function(object, probability = 0.5) {
   check_qdr_fit(object)
-  if (!is.numeric(probability) || any(!is.finite(probability)) || any(probability <= 0 | probability >= 1)) {
+  if (!is.numeric(probability) || !all(is.finite(probability)) || any(probability <= 0 | probability >= 1)) {
     stop("`probability` must contain values strictly between zero and one.", call. = FALSE)
   }
 

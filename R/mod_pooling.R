@@ -321,7 +321,7 @@ mod_pooling_server <- function(
         shiny::h5("Spread of the estimates"),
         shiny::plotOutput(session$ns("forest_plot"), height = "380px", fill = FALSE),
         shiny::h5("Analyse the pooled data"),
-        if (all(!run$test$poolable)) {
+        if (!any(run$test$poolable)) {
           shiny::div(class = "alert alert-warning small", "The test rejected pooling under every model chosen.")
         },
         shiny::p(

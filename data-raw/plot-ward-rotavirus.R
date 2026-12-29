@@ -8,7 +8,9 @@ include_exact <- length(args) == 1L
 
 pkgload::load_all(".", quiet = TRUE)
 models <- c("exponential", "beta_poisson")
-if (include_exact) models <- c(models, "exact_beta_poisson")
+if (include_exact) {
+  models <- c(models, "exact_beta_poisson")
+}
 
 elapsed <- system.time({
   # Plotting needs one fit per model; leave all bootstrap work for another machine.

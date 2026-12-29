@@ -80,7 +80,7 @@ validate_curve_arguments <- function(points, dose_range) {
     !is.null(dose_range) &&
       (!is.numeric(dose_range) ||
         length(dose_range) != 2L ||
-        any(!is.finite(dose_range)) ||
+        !all(is.finite(dose_range)) ||
         any(dose_range <= 0) ||
         dose_range[[1L]] >= dose_range[[2L]])
   ) {

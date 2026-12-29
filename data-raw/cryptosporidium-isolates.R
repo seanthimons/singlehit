@@ -12,7 +12,9 @@ if (length(args) != 1L) {
 }
 
 raw <- readxl::read_excel(args[[1L]], sheet = "raw data", .name_repair = "minimal")
-raw <- raw[grepl("Cryptosporidium", raw$pathogen) & raw$experiment_id %in% c("108", "139", "140", "141", "181", "183"), ]
+raw <- raw[
+  grepl("Cryptosporidium", raw$pathogen) & raw$experiment_id %in% c("108", "139", "140", "141", "181", "183"),
+]
 
 # "DuPont, H. L., Chappell, ... (1995). The infectivity ..." -> "DuPont et al. (1995)"
 short_citation <- function(reference) {

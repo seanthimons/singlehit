@@ -5,7 +5,11 @@ slow_task <- function() {
 
 test_that("a refit that runs past the limit becomes a non-converged row with the reason", {
   s <- slow_task()
-  local_mocked_bindings(refit_sample = function(...) repeat Sys.sleep(0.02))
+  local_mocked_bindings(refit_sample = function(...) {
+    repeat {
+      Sys.sleep(0.02)
+    }
+  })
 
   started <- proc.time()[["elapsed"]]
   row <- bootstrap_refit(s$fit, s$task$sample_data, 5L, time_limit = 0.3)
@@ -23,7 +27,12 @@ test_that("a refit that swallows the interruption and finishes late still counts
   # The exact model's optimiser tries several starting values inside tryCatch(),
   # which can absorb the first interruption and carry on.
   local_mocked_bindings(refit_sample = function(...) {
-    tryCatch(repeat Sys.sleep(0.02), error = function(e) NULL)
+    tryCatch(
+      repeat {
+        Sys.sleep(0.02)
+      },
+      error = function(e) NULL
+    )
     real
   })
 
@@ -47,7 +56,9 @@ test_that("the limit does not leak into later work in the same process", {
   # An instant refit, so the limit is still armed when bootstrap_refit() returns.
   local_mocked_bindings(refit_sample = function(...) real)
   bootstrap_refit(s$fit, s$task$sample_data, 1L, time_limit = 0.2)
-  for (i in 1:12) Sys.sleep(0.05)
+  for (i in 1:12) {
+    Sys.sleep(0.05)
+  }
   expect_true(TRUE)
 })
 
@@ -58,7 +69,9 @@ test_that("the limit cannot fire while a failure row is being built", {
     refit_sample = function(...) stop("optimiser failed"),
     # Slow work inside the error handler, past the limit.
     model_parameters = function(model) {
-      for (i in 1:10) Sys.sleep(0.03)
+      for (i in 1:10) {
+        Sys.sleep(0.03)
+      }
       real_parameters(model)
     }
   )
@@ -74,7 +87,9 @@ test_that("the limit covers the refit only, not the work after it", {
   local_mocked_bindings(
     refit_sample = function(...) real,
     effective_dose = function(...) {
-      for (i in 1:10) Sys.sleep(0.03)
+      for (i in 1:10) {
+        Sys.sleep(0.03)
+      }
       real_effective_dose(...)
     }
   )
@@ -86,7 +101,11 @@ test_that("the limit covers the refit only, not the work after it", {
 test_that("the sequential path and the mirai worker apply the limit to every replicate", {
   s <- slow_task()
   tasks <- generate_bootstrap_tasks(s$fit, s$fit$data$response, 2L, 7L)
-  local_mocked_bindings(refit_sample = function(...) repeat Sys.sleep(0.02))
+  local_mocked_bindings(refit_sample = function(...) {
+    repeat {
+      Sys.sleep(0.02)
+    }
+  })
 
   sequential <- run_sequential_bootstrap(tasks, s$fit, time_limit = 0.2)
   batched <- bootstrap_worker()(tasks, s$fit, NULL, 0.2)
@@ -141,7 +160,12 @@ test_that("the limit is passed through the public bootstrap and analysis functio
     }
   )
   bootstrap_dose_response(fit, times = 2L, backend = "sequential", replicate_time_limit = 11)
-  bootstrap_dose_response_models(list(beta_poisson = fit), times = 2L, backend = "sequential", replicate_time_limit = 12)
+  bootstrap_dose_response_models(
+    list(beta_poisson = fit),
+    times = 2L,
+    backend = "sequential",
+    replicate_time_limit = 12
+  )
   analyze_dose_response(
     ward_fixture(),
     models = c("exponential", "beta_poisson"),

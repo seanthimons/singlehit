@@ -16,3 +16,4 @@
 ^AGENTS\.md$
 ^CLAUDE\.md$
 ^vignettes/articles$
+^jarl\.toml$

@@ -16,7 +16,7 @@ test_that("clearly different dose-response curves are not poolable", {
   shallow <- data.frame(dose = c(1, 3, 10, 30), pos = c(0, 0, 1, 3), neg = c(10, 10, 9, 7))
   result <- suppressWarnings(poolability_test(list(steep = steep, shallow = shallow)))
 
-  expect_true(all(!result$poolable))
+  expect_true(!any(result$poolable))
   expect_true(all(result$p_value < 0.05))
 })
 
@@ -96,7 +96,10 @@ test_that("combination reporting covers every subset and preserves pooling resul
   expect_equal(result[result$n_datasets == 3, names(poolability_test(trials))], poolability_test(trials))
 
   odd <- data.frame(dose = c(1, 3, 10, 30), pos = c(0, 0, 1, 3), neg = c(10, 10, 9, 7))
-  mixed <- suppressWarnings(poolability_combinations(list(A = ward_fixture(), B = ward_fixture(), C = odd), models = "exponential"))
+  mixed <- suppressWarnings(poolability_combinations(
+    list(A = ward_fixture(), B = ward_fixture(), C = odd),
+    models = "exponential"
+  ))
   expect_true(mixed$poolable[mixed$combination == "A + B"])
   expect_false(any(mixed$poolable[mixed$combination != "A + B"]))
   expect_error(poolability_combinations(trials[1]), "between two")

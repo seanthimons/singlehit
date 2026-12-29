@@ -140,7 +140,7 @@ mod_explore_server <- function(id, analysis, components = shiny::reactive(NULL),
     # Judged on the data, not on whether a bootstrap is attached: a bootstrap
     # with too few converged replicates gives bare curves with no bands to draw.
     output$has_bands <- shiny::renderText({
-      has_bands <- !is.null(analysis()) && any(!is.na(analysis_datasets()$curves$lower))
+      has_bands <- !is.null(analysis()) && !all(is.na(analysis_datasets()$curves$lower))
       if (has_bands) "yes" else "no"
     })
     shiny::outputOptions(output, "has_bands", suspendWhenHidden = FALSE)
